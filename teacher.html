@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a1a8c">
+  <title>Chem Jeopardy - Teacher</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+</head>
+<body class="teacher">
+
+  <!-- ================= LOGIN ================= -->
+  <main id="login" class="hidden" style="max-width:420px">
+    <div class="card" style="margin-top:2rem">
+      <h2>Teacher sign-in</h2>
+      <form id="loginForm">
+        <label>Email</label><input id="email" type="email" autocomplete="username" required>
+        <label style="display:block;margin-top:.6rem">Password</label><input id="password" type="password" autocomplete="current-password" required>
+        <button style="width:100%;margin-top:1rem">Sign in</button>
+        <p id="loginErr" style="color:var(--bad)"></p>
+      </form>
+    </div>
+  </main>
+
+  <main id="notAdmin" class="hidden" style="max-width:560px">
+    <div class="card" style="margin-top:2rem">
+      <h2>Make this account the teacher</h2>
+      <p>In the Firebase console → Realtime Database → Data, add:</p>
+      <pre style="background:#f1f5f9;padding:.8rem;border-radius:8px;overflow:auto">admins
+  └─ <b id="myUid"></b> : true</pre>
+      <p>Then reload this page.</p>
+      <button class="secondary" id="signOut2">Sign out</button>
+    </div>
+  </main>
+
+  <!-- ================= APP ================= -->
+  <div id="app" class="hidden">
+    <header>
+      <h1>Jeopardy Teacher <span class="pill gold" id="roundPill"></span></h1>
+      <a href="display.html" target="_blank">Display ↗</a>
+      <a href="student.html" target="_blank">Student ↗</a>
+      <button class="small secondary" id="signOut">Sign out</button>
+    </header>
+
+    <!-- ===== MAIN VIEW ===== -->
+    <main id="mainView">
+      <div id="qFileCard" class="card">
+        <h2>Questions &amp; images</h2>
+        <div id="qFileStatus" class="file-status warn">No questions loaded on this device yet.</div>
+        <div id="dropZone" style="border:2px dashed #94a3b8;border-radius:12px;padding:1rem;text-align:center;margin:.5rem 0">
+          <b>Drop your questions.js + images here</b><br>
+          <span class="muted">(or a folder, or a .zip)</span>
+          <div class="row" style="justify-content:center;margin-top:.6rem">
+            <label class="secondary" style="background:#e2e8f0;padding:.6em 1em;border-radius:10px;cursor:pointer">📄 Choose files / .zip
+              <input id="fileIn" type="file" multiple accept=".js,.json,.zip,image/*" class="hidden"></label>
+            <label class="secondary" style="background:#e2e8f0;padding:.6em 1em;border-radius:10px;cursor:pointer">📁 Choose folder
+              <input id="folderIn" type="file" webkitdirectory directory multiple class="hidden"></label>
+          </div>
+        </div>
+        <div class="row">
+          <button class="secondary small" id="useDefault">Use questions.js from the website</button>
+          <span class="muted" style="font-size:.85rem">(public file)</span>
+        </div>
+        <div id="qFileReport" class="muted" style="font-size:.85rem;margin-top:.5rem"></div>
+      </div>
+
+      <div id="roundBanner"></div>
+
+      <div class="two-col">
+        <div>
+          <div class="card">
+            <h2>Board</h2>
+            <div class="row" style="margin-bottom:.6rem">
+              <label for="controlSel" style="white-space:nowrap">Picking team:</label>
+              <select id="controlSel" class="grow"></select>
+            </div>
+            <div id="boardList"></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <h2>Scores</h2>
+            <div class="row" style="margin-bottom:.4rem">
+              <label for="customAmt" style="font-weight:500">Amount</label>
+              <input id="customAmt" type="number" value="100" step="100" style="width:7rem">
+            </div>
+            <div id="scoreList"></div>
+            <div id="logList" style="margin-top:.6rem"></div>
+          </div>
+          <div class="card">
+            <h2>Teams &amp; players</h2>
+            <div id="teamMgmt"></div>
+          </div>
+          <div class="card">
+            <h2>Game</h2>
+            <div class="actions">
+              <button id="btnStart" class="ok full">Start game (show board)</button>
+              <button id="btnDJ">Start Double Jeopardy</button>
+              <button id="btnFinal" class="warn">Final Jeopardy</button>
+              <button id="btnBackR1" class="secondary">Back to Round 1</button>
+              <button id="btnLobby" class="secondary">Show lobby</button>
+              <button id="btnReset" class="secondary">New game (keep teams)</button>
+              <button id="btnFullReset" class="bad">Full reset (remove everyone)</button>
+            </div>
+            <h2 style="margin-top:1rem">Settings</h2>
+            <div class="settings-grid" id="settingsForm">
+              <label>Question timer (s)<input type="number" min="0" data-set="questionTime"></label>
+              <label>Answer timer after buzz (s)<input type="number" min="0" data-set="answerTime"></label>
+              <label>Final Jeopardy timer (s)<input type="number" min="0" data-set="finalTime"></label>
+              <label>Daily Double timer (s)<input type="number" min="0" data-set="ddTime"></label>
+              <label class="check"><input type="checkbox" data-set="autoTimer"> Start timer automatically (when buzzers open / DD &amp; Final shown)</label>
+              <label class="check"><input type="checkbox" data-set="deduct"> Wrong answers lose points</label>
+              <label class="check"><input type="checkbox" data-set="autoAnswer"> Show answer on display when resolved</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== QUESTION VIEW ===== -->
+    <main id="questionView" class="hidden">
+      <div class="two-col">
+        <div>
+          <div id="qHead" class="row" style="margin-bottom:.5rem"></div>
+          <div id="qDD"></div>
+          <div class="qbox" id="qBox"></div>
+          <div class="status-line" id="qDisplayStatus"></div>
+          <div id="qBuzz"></div>
+          <div id="qActions" class="actions"></div>
+
+          <div id="ddPanel" class="card hidden" style="margin-top:.6rem">
+            <h2>Daily Double wager</h2>
+            <label>Team</label>
+            <select id="ddTeamSel"></select>
+            <label style="display:block;margin-top:.5rem">Wager <span class="muted" id="ddMax"></span></label>
+            <input id="ddWagerIn" type="number" inputmode="numeric" min="0" step="100" style="font-size:1.3rem">
+            <div class="row" style="margin-top:.4rem">
+              <button class="secondary small" id="ddTrue">True Daily Double (max)</button>
+            </div>
+            <p id="ddErr" style="color:var(--bad);font-weight:600"></p>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="timerCard">
+            <h2>Timer</h2>
+            <div class="timer-big" id="timerText">0</div>
+            <div class="timer-btns" style="margin:.5rem 0">
+              <button id="tToggle" class="ok">Start</button>
+              <button class="secondary" data-t="5">5s</button>
+              <button class="secondary" data-t="10">10s</button>
+              <button class="secondary" data-t="30">30s</button>
+              <button class="secondary" data-t="60">60s</button>
+              <button class="secondary" data-t="90">90s</button>
+              <button class="secondary" id="tPlus">+10s</button>
+              <button class="secondary" id="tReset">Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Points</h2>
+            <div class="muted" style="font-size:.85rem;margin-bottom:.3rem">Quick buttons use this clue's value (or the wager). Custom:
+              <input id="customAmt2" type="number" step="100" style="width:6.5rem;display:inline-block;padding:.3em"></div>
+            <div id="qScores"></div>
+            <div id="qLog" style="margin-top:.5rem"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== FINAL VIEW ===== -->
+    <main id="finalView" class="hidden">
+      <div class="two-col">
+        <div>
+          <div class="dd-banner">FINAL JEOPARDY</div>
+          <div class="qbox" id="fBox"></div>
+          <div id="fBody" style="margin-top:.6rem"></div>
+          <div id="fActions" class="actions"></div>
+        </div>
+        <div id="fTimerSlot"></div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/teacher.js"></script>
+</body>
+</html>

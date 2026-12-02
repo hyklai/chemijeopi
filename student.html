@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#050b45">
+  <title>Chem Jeopardy - Student</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="student">
+  <div class="wrap">
+
+    <!-- ================= WELCOME ================= -->
+    <section id="welcome" class="hidden">
+      <h1>Chem 101 Jeopardy</h1>
+      <form id="joinForm" class="card" autocomplete="off">
+        <label for="nameIn">Your name</label>
+        <input id="nameIn" maxlength="24" placeholder="First name" required>
+
+        <p style="margin:1rem 0 .4rem"><label>Team</label></p>
+        <label class="choice"><input type="radio" name="teamMode" value="idk" checked>
+          <span><b>Team IDK</b> <small class="muted">(not sure yet)</small></span></label>
+        <label class="choice"><input type="radio" name="teamMode" value="join" id="modeJoin">
+          <span class="grow"><b>Join a team</b>
+            <select id="teamSel" style="margin-top:.4rem"></select></span></label>
+        <label class="choice"><input type="radio" name="teamMode" value="create">
+          <span class="grow"><b>Create a new team</b>
+            <input id="newTeamIn" maxlength="24" placeholder="Team name" style="margin-top:.4rem"></span></label>
+
+        <p id="joinErr" style="color:var(--bad);font-weight:600" class="hidden"></p>
+        <button type="submit" style="width:100%;margin-top:.6rem;padding:1rem;font-size:1.1rem">Join game</button>
+      </form>
+    </section>
+
+    <!-- ================= BUZZER ================= -->
+    <section id="buzzer" class="hidden" style="flex:1;display:flex;flex-direction:column">
+      <div class="topbar">
+        <div><div class="who" id="bzName"></div><div class="team" id="bzTeam"></div></div>
+        <div style="text-align:right"><div class="score-big" id="bzScore"></div></div>
+      </div>
+      <div class="buzz-area">
+        <button id="buzzBtn" class="buzz-btn off">WAIT</button>
+        <div class="status-big" id="bzStatus"></div>
+        <div class="status-sub" id="bzSub"></div>
+      </div>
+      <div class="teamlist" id="bzMembers"></div>
+    </section>
+
+    <!-- ================= FINAL JEOPARDY ================= -->
+    <section id="final" class="hidden">
+      <div class="topbar">
+        <div><div class="who" id="fnName"></div><div class="team" id="fnTeam"></div></div>
+        <div class="score-big" id="fnScore"></div>
+      </div>
+      <h1 style="margin-top:0">Final Jeopardy</h1>
+      <div class="card">
+        <div class="muted">Category</div>
+        <div id="fnCat" style="font-size:1.4rem;font-weight:800;margin-bottom:.6rem"></div>
+
+        <div id="wagerBox">
+          <label for="wagerIn">Team wager (max <span id="wagerMax"></span>)</label>
+          <input id="wagerIn" type="number" inputmode="numeric" min="0" step="1" style="font-size:1.4rem;margin-top:.3rem">
+          <div class="wager-quick">
+            <button type="button" class="secondary" data-q="0">$0</button>
+            <button type="button" class="secondary" data-q="half">Half</button>
+            <button type="button" class="secondary" data-q="all">All in</button>
+          </div>
+          <button id="wagerSubmit" style="width:100%;padding:1rem">Lock in wager</button>
+          <p id="wagerMsg" style="font-weight:700"></p>
+          <p class="muted" style="font-size:.9rem">Last saved wager counts.</p>
+        </div>
+
+        <div id="answerBox" class="hidden">
+          <p style="font-weight:700">Team answer:</p>
+          <textarea id="answerIn" rows="3" maxlength="300" placeholder="Answer"></textarea>
+          <button id="answerSubmit" style="width:100%;margin-top:.5rem;padding:1rem">Save</button>
+          <p id="answerMsg" style="font-weight:700"></p>
+          <p class="muted" style="font-size:.9rem">Team wager: <b id="wagerShow"></b></p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+  <script type="module" src="js/student.js"></script>
+</body>
+</html>
